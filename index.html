@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Top Vending — Client Management Process | Algorithm Dev</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#0A0F1A;
+  --navy-mid:#131D2E;
+  --blue:#2E7CF6;
+  --blue-soft:#5B9BFF;
+  --green:#16A36A;
+  --green-soft:#3FD68C;
+  --amber:#E08A2C;
+  --red:#DC3545;
+  --ink:#13182A;
+  --grey:#5B6478;
+  --grey-soft:#8A93A6;
+  --rule:#E4E8F0;
+  --bg:#F3F5F9;
+  --white:#FFFFFF;
+  --sidebar:260px;
+}
+
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.6;}
+
+/* ── Layout ── */
+.layout{display:flex;min-height:100vh;}
+.sidebar{
+  width:var(--sidebar);
+  background:var(--navy);
+  position:fixed;top:0;left:0;bottom:0;
+  overflow-y:auto;
+  display:flex;flex-direction:column;
+  z-index:100;
+}
+.main{margin-left:var(--sidebar);flex:1;padding:48px 48px 80px;}
+
+/* ── Sidebar ── */
+.sb-brand{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.sb-logo{font-size:18px;font-weight:800;color:var(--blue-soft);}
+.sb-tag{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.14em;color:#7B8499;margin-top:3px;}
+.sb-doc{padding:16px 24px 12px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.sb-doc-label{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:0.1em;color:#7B8499;text-transform:uppercase;margin-bottom:4px;}
+.sb-doc-title{font-size:11.5px;font-weight:600;color:rgba(255,255,255,0.7);line-height:1.4;}
+.sb-nav{padding:16px 12px;flex:1;}
+.sb-nav-label{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:0.12em;color:#7B8499;text-transform:uppercase;padding:0 12px;margin-bottom:8px;}
+.sb-nav a{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 12px;border-radius:8px;
+  font-size:12.5px;color:rgba(255,255,255,0.55);
+  text-decoration:none;transition:all 0.15s;
+  margin-bottom:2px;
+}
+.sb-nav a:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.85);}
+.sb-nav a.active{background:rgba(46,124,246,0.15);color:var(--blue-soft);}
+.sb-nav a .num{
+  font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;
+  width:20px;height:20px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.4);
+  flex-shrink:0;transition:all 0.15s;
+}
+.sb-nav a.active .num{background:var(--blue);color:var(--white);}
+.sb-meta{padding:16px 24px;border-top:1px solid rgba(255,255,255,0.08);}
+.sb-meta p{font-size:11px;color:#7B8499;line-height:1.5;}
+.sb-meta strong{color:rgba(255,255,255,0.5);font-weight:500;}
+
+/* ── Page header ── */
+.page-header{margin-bottom:48px;}
+.page-header-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0.1em;
+  color:var(--blue-soft);background:rgba(46,124,246,0.1);
+  border:1px solid rgba(46,124,246,0.25);padding:5px 12px;border-radius:20px;
+  margin-bottom:16px;
+}
+.page-header-eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--blue-soft);}
+.page-header h1{font-size:32px;font-weight:800;letter-spacing:-0.02em;line-height:1.15;margin-bottom:10px;}
+.page-header p{font-size:15px;color:var(--grey);max-width:580px;line-height:1.65;}
+.page-header-meta{display:flex;gap:24px;margin-top:20px;padding-top:20px;border-top:1px solid var(--rule);}
+.meta-item .label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--grey-soft);margin-bottom:3px;}
+.meta-item .value{font-size:13px;font-weight:600;color:var(--ink);}
+
+/* ── Section ── */
+.section{margin-bottom:56px;scroll-margin-top:32px;}
+.section-eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0.1em;color:var(--blue);text-transform:uppercase;margin-bottom:6px;}
+.section h2{font-size:22px;font-weight:800;letter-spacing:-0.01em;margin-bottom:6px;}
+.section-intro{font-size:14px;color:var(--grey);margin-bottom:24px;max-width:640px;line-height:1.65;}
+
+/* ── Cards ── */
+.card{background:var(--white);border:1px solid var(--rule);border-radius:12px;padding:20px 22px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px;}
+
+/* ── Stat cards ── */
+.stat-card{background:var(--white);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;}
+.stat-card .stat-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--grey-soft);margin-bottom:8px;}
+.stat-card .stat-val{font-size:24px;font-weight:800;color:var(--ink);letter-spacing:-0.01em;line-height:1;}
+.stat-card .stat-note{font-size:12px;color:var(--grey);margin-top:5px;}
+.stat-card.blue .stat-val{color:var(--blue);}
+.stat-card.green .stat-val{color:var(--green);}
+
+/* ── Team cards ── */
+.team-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.team-card{border-radius:12px;border:1px solid var(--rule);padding:18px 20px;}
+.team-card.lead{border-color:rgba(46,124,246,0.3);background:rgba(46,124,246,0.03);}
+.team-card.support{border-color:rgba(22,163,106,0.3);background:rgba(22,163,106,0.03);}
+.team-card.external{border-color:rgba(224,138,44,0.3);background:rgba(224,138,44,0.03);grid-column:1/-1;}
+.team-role-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:0.08em;padding:3px 8px;border-radius:8px;margin-bottom:10px;}
+.team-card.lead .team-role-badge{background:rgba(46,124,246,0.1);color:var(--blue);}
+.team-card.support .team-role-badge{background:rgba(22,163,106,0.1);color:var(--green);}
+.team-card.external .team-role-badge{background:rgba(224,138,44,0.1);color:var(--amber);}
+.team-name{font-size:16px;font-weight:800;margin-bottom:12px;}
+.team-list{list-style:none;padding:0;}
+.team-list li{font-size:13px;color:var(--grey);margin-bottom:5px;padding-left:14px;position:relative;line-height:1.45;}
+.team-list li::before{content:'';position:absolute;left:0;top:6px;width:4px;height:4px;border-radius:50%;}
+.team-card.lead .team-list li::before{background:var(--blue);}
+.team-card.support .team-list li::before{background:var(--green);}
+.team-card.external .team-list li::before{background:var(--amber);}
+
+/* ── Phase timeline ── */
+.timeline{position:relative;padding-left:40px;}
+.timeline::before{content:'';position:absolute;left:13px;top:8px;bottom:8px;width:2px;background:linear-gradient(to bottom,var(--blue),var(--green));border-radius:2px;}
+.phase-item{position:relative;margin-bottom:24px;}
+.phase-item:last-child{margin-bottom:0;}
+.phase-node{
+  position:absolute;left:-40px;top:14px;
+  width:28px;height:28px;border-radius:50%;
+  background:var(--white);border:2px solid var(--blue);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--blue);
+  z-index:1;
+}
+.phase-item.phase-seo .phase-node,.phase-item.phase-qa .phase-node,.phase-item.phase-retainer .phase-node{border-color:var(--green);color:var(--green);}
+.phase-card{background:var(--white);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;}
+.phase-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.phase-title{font-size:14px;font-weight:700;}
+.phase-week{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--grey-soft);background:var(--bg);padding:3px 8px;border-radius:6px;}
+.phase-tasks{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.phase-task{font-size:11.5px;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:3px 9px;color:var(--grey);}
+.phase-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--rule);}
+.phase-owner{font-size:12px;color:var(--grey-soft);}
+.phase-owner strong{color:var(--ink);font-weight:600;}
+.milestone-tag{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;background:rgba(46,124,246,0.1);color:var(--blue);border:1px solid rgba(46,124,246,0.2);padding:3px 10px;border-radius:8px;}
+.milestone-tag.green{background:rgba(22,163,106,0.1);color:var(--green);border-color:rgba(22,163,106,0.2);}
+
+/* ── Callouts ── */
+.callout{border-radius:12px;padding:16px 20px;margin-bottom:16px;}
+.callout.blue{background:#EFF5FF;border:1px solid #CFE1FB;}
+.callout.blue h3{color:var(--blue);}
+.callout.dark{background:var(--navy);color:var(--white);}
+.callout.dark h3{color:var(--blue-soft);}
+.callout.dark p{color:#C5CCDC;}
+.callout.amber{background:#FFF6EA;border:1px solid #F3D9A8;}
+.callout.amber h3{color:var(--amber);}
+.callout.amber p{color:#5C4317;}
+.callout h3{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;}
+.callout p{font-size:13px;line-height:1.6;margin-bottom:6px;}
+.callout p:last-child{margin-bottom:0;}
+.callout p strong{color:inherit;font-weight:700;}
+
+/* ── Revision two-col ── */
+.rev-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.rev-card{border-radius:10px;padding:16px 18px;border:1px solid var(--rule);}
+.rev-card.included{background:rgba(22,163,106,0.04);border-color:rgba(22,163,106,0.25);}
+.rev-card.excluded{background:rgba(224,138,44,0.04);border-color:rgba(224,138,44,0.25);}
+.rev-card h3{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;}
+.rev-card.included h3{color:var(--green);}
+.rev-card.excluded h3{color:var(--amber);}
+.rev-card ul{list-style:none;padding:0;}
+.rev-card ul li{font-size:13px;color:var(--grey);margin-bottom:5px;padding-left:14px;position:relative;line-height:1.45;}
+.rev-card ul li::before{content:'';position:absolute;left:0;top:6px;width:4px;height:4px;border-radius:50%;}
+.rev-card.included ul li::before{background:var(--green);}
+.rev-card.excluded ul li::before{background:var(--amber);}
+.rev-small{font-size:11.5px;color:var(--grey-soft);margin-top:8px;}
+
+/* ── Hour bar ── */
+.hour-bar{background:var(--white);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;margin-bottom:14px;}
+.hour-bar-title{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--grey-soft);margin-bottom:14px;}
+.hour-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--rule);}
+.hour-row:last-child{border-bottom:none;font-weight:700;}
+.hour-row .task{font-size:13px;color:var(--ink);}
+.hour-row .hrs{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--blue);font-weight:700;}
+.hour-row:last-child .hrs{color:var(--blue);}
+
+/* ── Risk table ── */
+.risk-table{background:var(--white);border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin-bottom:16px;}
+.risk-head{display:grid;grid-template-columns:36px 1fr 100px 80px;gap:12px;padding:10px 18px;background:var(--bg);border-bottom:1px solid var(--rule);}
+.risk-head span{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--grey-soft);}
+.risk-row-wrap{border-bottom:1px solid var(--rule);}
+.risk-row-wrap:last-child{border-bottom:none;}
+.risk-row{display:grid;grid-template-columns:36px 1fr 100px 80px;gap:12px;padding:14px 18px;align-items:start;}
+.risk-num{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--grey-soft);padding-top:2px;}
+.risk-content .risk-title{font-size:13px;font-weight:700;margin-bottom:3px;}
+.risk-content .risk-desc{font-size:12px;color:var(--grey);line-height:1.5;}
+.risk-content .risk-desc strong{color:var(--red);font-weight:600;}
+.pill{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:0.05em;padding:3px 9px;border-radius:20px;}
+.pill.high{background:rgba(220,53,69,0.1);color:var(--red);border:1px solid rgba(220,53,69,0.2);}
+.pill.medium{background:rgba(224,138,44,0.1);color:var(--amber);border:1px solid rgba(224,138,44,0.2);}
+.pill.low{background:rgba(22,163,106,0.1);color:var(--green);border:1px solid rgba(22,163,106,0.2);}
+.risk-owner-name{font-size:12px;color:var(--grey);padding-top:2px;}
+
+/* ── Framework checklist ── */
+.fw-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.fw-card{background:var(--white);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;}
+.fw-card h3{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--blue);margin-bottom:12px;}
+.fw-list{list-style:none;padding:0;}
+.fw-list li{font-size:13px;color:var(--grey);margin-bottom:5px;padding-left:20px;position:relative;line-height:1.45;}
+.fw-list li::before{content:'☐';position:absolute;left:0;color:var(--rule);font-size:13px;line-height:1;}
+.fw-list.check li::before{content:'';width:12px;height:12px;border:1.5px solid var(--rule);border-radius:3px;background:var(--white);top:3px;}
+.fw-list.dot li::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--blue);top:7px;}
+
+.phases-fw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.phase-fw-item{background:var(--white);border:1px solid var(--rule);border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;}
+.phase-fw-num{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;color:var(--grey);flex-shrink:0;}
+.phase-fw-label{font-size:12.5px;color:var(--ink);}
+
+/* ── Weekly plan ── */
+.week-grid{display:grid;grid-template-columns:80px 1fr 1fr;gap:0;border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin-bottom:16px;}
+.week-col-head{padding:10px 14px;background:var(--navy);font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;}
+.week-col-head.label{color:#7B8499;}
+.week-col-head.ashlin{color:var(--blue-soft);}
+.week-col-head.luke{color:var(--green-soft);}
+.week-row{display:contents;}
+.week-row > div{padding:12px 14px;border-top:1px solid var(--rule);vertical-align:top;}
+.week-row:first-of-type > div{border-top:none;}
+.week-label{background:#FAFBFD;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--grey);display:flex;align-items:flex-start;padding-top:14px;}
+.week-tasks{background:var(--white);}
+.week-tasks.luke-col{background:#FAFFFE;}
+.week-task-item{font-size:12.5px;color:var(--ink);margin-bottom:5px;padding-left:14px;position:relative;line-height:1.45;}
+.week-task-item:last-child{margin-bottom:0;}
+.week-task-item::before{content:'';position:absolute;left:0;top:6px;width:4px;height:4px;border-radius:50%;}
+.week-tasks:not(.luke-col) .week-task-item::before{background:var(--blue);}
+.week-tasks.luke-col .week-task-item::before{background:var(--green);}
+.week-task-item.milestone{font-weight:600;color:var(--blue);}
+.week-task-item.milestone::before{background:var(--blue);}
+.week-task-item.dep{color:var(--amber);}
+.week-task-item.dep::before{background:var(--amber);}
+.week-task-item small{font-size:10.5px;color:var(--grey-soft);display:block;margin-top:1px;}
+
+/* ── Task board ── */
+.taskboard-section{margin-bottom:20px;}
+.taskboard-head{display:grid;grid-template-columns:1fr 90px 90px 120px;gap:12px;padding:9px 14px;background:var(--navy);border-radius:10px 10px 0 0;}
+.taskboard-head span{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#7B8499;}
+.taskboard-body{border:1px solid var(--rule);border-top:none;border-radius:0 0 10px 10px;overflow:hidden;}
+.task-row{display:grid;grid-template-columns:1fr 90px 90px 120px;gap:12px;padding:11px 14px;border-bottom:1px solid var(--rule);align-items:start;}
+.task-row:last-child{border-bottom:none;}
+.task-row:hover{background:#FAFBFD;}
+.task-name{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px;}
+.task-note{font-size:11.5px;color:var(--grey);line-height:1.4;}
+.task-note.dep-note{color:var(--amber);}
+.owner-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;padding:2px 8px;border-radius:8px;}
+.owner-ashlin{background:rgba(46,124,246,0.1);color:var(--blue);}
+.owner-luke{background:rgba(22,163,106,0.1);color:var(--green);}
+.owner-both{background:rgba(91,155,255,0.1);color:var(--blue-soft);}
+.status-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;padding:2px 8px;border-radius:8px;}
+.status-todo{background:#F3F5F9;color:var(--grey-soft);border:1px solid var(--rule);}
+.status-blocked{background:rgba(224,138,44,0.1);color:var(--amber);border:1px solid rgba(224,138,44,0.2);}
+.status-inprogress{background:rgba(46,124,246,0.1);color:var(--blue);border:1px solid rgba(46,124,246,0.2);}
+.status-done{background:rgba(22,163,106,0.1);color:var(--green);border:1px solid rgba(22,163,106,0.2);}
+
+@media(max-width:900px){
+  .week-grid{grid-template-columns:60px 1fr;}
+  .week-col-head.luke,.week-tasks.luke-col{display:none;}
+  .taskboard-head,.task-row{grid-template-columns:1fr 80px 80px;}
+  .taskboard-head span:last-child,.task-row > div:last-child{display:none;}
+}
+@media(max-width:900px){
+  .sidebar{display:none;}
+  .main{margin-left:0;padding:28px 20px 60px;}
+  .grid-2,.team-grid,.rev-grid,.fw-grid{grid-template-columns:1fr;}
+  .team-card.external{grid-column:auto;}
+  .risk-head,.risk-row{grid-template-columns:32px 1fr 80px;}
+  .risk-head span:last-child,.risk-owner-name{display:none;}
+  .phases-fw{grid-template-columns:1fr;}
+  .grid-3{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo">Algorithm</div>
+      <div class="sb-tag">TURN POTENTIAL INTO PERFORMANCE</div>
+    </div>
+    <div class="sb-doc">
+      <div class="sb-doc-label">Document</div>
+      <div class="sb-doc-title">Top Vending — Client Management Process</div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-nav-label">Sections</div>
+      <a href="#overview" class="active"><span class="num">1</span>Client overview</a>
+      <a href="#team"><span class="num">2</span>Team structure</a>
+      <a href="#delivery"><span class="num">3</span>Delivery phases</a>
+      <a href="#revisions"><span class="num">4</span>Revisions & changes</a>
+      <a href="#retainer"><span class="num">5</span>Retainer management</a>
+      <a href="#risks"><span class="num">6</span>Risk register</a>
+      <a href="#framework"><span class="num">7</span>Reusable framework</a>
+      <a href="#weekly"><span class="num">8</span>Weekly plan</a>
+      <a href="#taskboard"><span class="num">9</span>Task board</a>
+    </nav>
+    <div class="sb-meta">
+      <p><strong>Prepared by</strong><br>Ashlin — Head of Development</p>
+      <p style="margin-top:10px;"><strong>Date</strong><br>30 June 2026</p>
+      <p style="margin-top:10px;"><strong>Status</strong><br>For CEO Review</p>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="main">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div class="page-header-eyebrow">Internal Document &middot; Dev Department</div>
+      <h1>Top Vending<br>Client Management Process</h1>
+      <p>How the development department will deliver, manage, and retain the Top Vending account — and the framework this establishes for future clients of this type.</p>
+      <div class="page-header-meta">
+        <div class="meta-item"><div class="label">Prepared by</div><div class="value">Ashlin — Head of Development</div></div>
+        <div class="meta-item"><div class="label">Date</div><div class="value">30 June 2026</div></div>
+        <div class="meta-item"><div class="label">Status</div><div class="value">For CEO Review</div></div>
+        <div class="meta-item"><div class="label">Client</div><div class="value">Top Vending (Pty) Ltd</div></div>
+      </div>
+    </div>
+
+    <!-- ── Section 1: Client overview ── -->
+    <section class="section" id="overview">
+      <div class="section-eyebrow">Section 01 &middot; Client Overview</div>
+      <h2>Top Vending (Pty) Ltd</h2>
+      <p class="section-intro">A B2B vending and water cooler solutions company operating across South Africa. Their primary sales channel is direct enquiry via their website, making the quality and reliability of their digital presence directly tied to revenue.</p>
+
+      <div class="grid-3">
+        <div class="stat-card blue">
+          <div class="stat-label">Once-off project</div>
+          <div class="stat-val">R121,200</div>
+          <div class="stat-note">Excl. VAT &middot; 12 line items</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Monthly retainer</div>
+          <div class="stat-val">R9,500</div>
+          <div class="stat-note">R114,000/year recurring</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Optional add-on</div>
+          <div class="stat-val">R16,500</div>
+          <div class="stat-note">Lead-capture chatbot</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--blue);margin-bottom:10px;">Strategic value</h3>
+          <p style="font-size:13px;color:var(--grey);line-height:1.6;">Top Vending is the first client where the dev department is owning the full stack: design, development, CRM integration, SEO, hosting, and monthly retainer. This is the anchor case study for establishing the department's retainer model with the business.</p>
+        </div>
+        <div class="card">
+          <h3 style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--blue);margin-bottom:10px;">Revenue picture</h3>
+          <p style="font-size:13px;color:var(--grey);line-height:1.6;">At R9,500/mo, retaining this client for 12 months generates <strong style="color:var(--ink);">R114,000 in recurring revenue</strong> from one account. The once-off project is priced at cost (zero margin) as a strategic decision to win the retainer. The value is the ongoing relationship, not the build.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Section 2: Team ── -->
+    <section class="section" id="team">
+      <div class="section-eyebrow">Section 02 &middot; Team Structure</div>
+      <h2>Who does what</h2>
+      <p class="section-intro">Clear ownership from day one. One point of contact for the client, one escalation path internally.</p>
+
+      <div class="team-grid">
+        <div class="team-card lead">
+          <div class="team-role-badge">Lead Developer</div>
+          <div class="team-name">Ashlin</div>
+          <ul class="team-list">
+            <li>All client communication — single point of contact</li>
+            <li>All heavy development: CRM integration, SEO, homepage build, filter system, GA4</li>
+            <li>Monthly retainer ownership and hour tracking</li>
+            <li>Quarterly GA4 and CRO review with client</li>
+            <li>Escalation owner for all scope or technical issues</li>
+          </ul>
+        </div>
+        <div class="team-card support">
+          <div class="team-role-badge">Designer & Front-End Developer</div>
+          <div class="team-name">Luke</div>
+          <ul class="team-list">
+            <li>Design: homepage, mega-menu, product cards, contact and rentals pages — all overseen and approved by Ashlin before client presentation</li>
+            <li>Front-end build: Elementor build of designed pages, template population, mobile responsiveness</li>
+            <li>Does not communicate directly with the client</li>
+            <li>All design work reviewed and signed off by Ashlin before it goes to the client</li>
+          </ul>
+        </div>
+        <div class="team-card external">
+          <div class="team-role-badge">External Dependency</div>
+          <div class="team-name">Top Vending Sage Partner</div>
+          <ul class="team-list" style="columns:2;column-gap:24px;">
+            <li>Responsible for Sage CRM setup, configuration, and administration</li>
+            <li>Must confirm API access before CRM integration work begins</li>
+            <li>Algorithm's scope stops at the API handoff — we are not Sage administrators</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout amber">
+        <h3>Build approach — working on the existing site</h3>
+        <p>We have access to the client's existing WordPress install on Xneelo and will build directly on it. A <strong>full verified backup of the existing site is taken before any work begins</strong> — both files and database — so there is a clean restore point that predates Algorithm's involvement if anything goes wrong.</p>
+        <p>Migration to domains.co.za hosting happens closer to launch (item 12), not at the start. DNS cutover only happens once the build is complete and QA-tested.</p>
+      </div>
+
+      <div class="callout blue">
+        <h3>Escalation path</h3>
+        <p>Luke &rarr; Ashlin (all task-level issues) &rarr; CEO (scope disputes, commercial decisions, or anything requiring more than 8 additional hours beyond quoted scope).</p>
+      </div>
+
+    </section>
+
+    <!-- ── Section 3: Delivery ── -->
+    <section class="section" id="delivery">
+      <div class="section-eyebrow">Section 03 &middot; Project Delivery</div>
+      <h2>Delivery phases — Top Vending</h2>
+      <p class="section-intro">7-week delivery from signed quote and Sage CRM API confirmation. Milestones trigger payments at 40% / 35% / 25%. Phases 3 and 4 run in parallel.</p>
+
+      <div class="timeline">
+
+        <div class="phase-item">
+          <div class="phase-node">1</div>
+          <div class="phase-card">
+            <div class="phase-header">
+              <div class="phase-title">Discovery and setup</div>
+              <div class="phase-week">Week 1</div>
+            </div>
+            <div class="phase-tasks">
+              <span class="phase-task" style="background:rgba(220,53,69,0.08);border-color:rgba(220,53,69,0.2);color:#DC3545;font-weight:600;">Full site backup before any work begins</span>
+              <span class="phase-task">Sage CRM API access confirmed with client IT/Teraco</span>
+              <span class="phase-task">Xneelo to domains.co.za migration (both domains)</span>
+              <span class="phase-task">GA4 property audit or setup</span>
+              <span class="phase-task">Google Tag Manager implementation</span>
+              <span class="phase-task">Search Console linking</span>
+              <span class="phase-task">Project kickoff with client</span>
+            </div>
+            <div class="phase-footer">
+              <div class="phase-owner"><strong>Owner:</strong> Ashlin</div>
+              <div class="milestone-tag">40% — R48,480 on signoff</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="phase-item">
+          <div class="phase-node">2</div>
+          <div class="phase-card">
+            <div class="phase-header">
+              <div class="phase-title">Design</div>
+              <div class="phase-week">Weeks 1&ndash;2</div>
+            </div>
+            <div class="phase-tasks">
+              <span class="phase-task">Homepage visual direction and approval</span>
+              <span class="phase-task">Mega-menu navigation design</span>
+              <span class="phase-task">Product card layout (business benefits focus)</span>
+              <span class="phase-task">Contact page redesign</span>
+              <span class="phase-task">Rentals page redesign</span>
+              <span class="phase-task">2 revision rounds per deliverable</span>
+            </div>
+            <div class="phase-footer">
+              <div class="phase-owner"><strong>Owner:</strong> Ashlin &nbsp;&middot;&nbsp; <strong>Design & build:</strong> Luke (overseen and approved by Ashlin)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="phase-item">
+          <div class="phase-node">3</div>
+          <div class="phase-card">
+            <div class="phase-header">
+              <div class="phase-title">Build</div>
+              <div class="phase-week">Weeks 2&ndash;5</div>
+            </div>
+            <div class="phase-tasks">
+              <span class="phase-task">Homepage build in WordPress/Elementor</span>
+              <span class="phase-task">Shared enquiry form rebuild (sitewide)</span>
+              <span class="phase-task">Consumables catalogue (48 products)</span>
+              <span class="phase-task">Request a Quote basket</span>
+              <span class="phase-task">Filter system with canonical tags</span>
+              <span class="phase-task">Sage CRM API integration (forms)</span>
+              <span class="phase-task">Mobile fixes sitewide</span>
+              <span class="phase-task">GA4 conversion event configuration</span>
+            </div>
+            <div class="phase-footer">
+              <div class="phase-owner"><strong>Owner:</strong> Ashlin &nbsp;&middot;&nbsp; <strong>Front-end build:</strong> Luke &nbsp;&middot;&nbsp; <strong>Back-end:</strong> Ashlin (CRM integration, filter system, GA4)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="phase-item phase-seo">
+          <div class="phase-node">4</div>
+          <div class="phase-card">
+            <div class="phase-header">
+              <div class="phase-title">SEO implementation</div>
+              <div class="phase-week">Weeks 4&ndash;6</div>
+            </div>
+            <div class="phase-tasks">
+              <span class="phase-task">URL restructuring and catalogue nesting</span>
+              <span class="phase-task">301 redirects (legacy URLs + 4 confirmed 404s)</span>
+              <span class="phase-task">topcoolers.co.za 301 to Water Coolers section</span>
+              <span class="phase-task">Keyword cannibalisation cleanup (GSC)</span>
+              <span class="phase-task">Sitewide meta descriptions and schema markup</span>
+              <span class="phase-task">Copy advisory and blog recommendations</span>
+              <span class="phase-task">Post-redirect monitoring</span>
+            </div>
+            <div class="phase-footer">
+              <div class="phase-owner"><strong>Owner:</strong> Ashlin</div>
+              <div class="milestone-tag green">35% — R42,420 on design approval & CRM/SEO milestone</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="phase-item phase-qa">
+          <div class="phase-node">5</div>
+          <div class="phase-card">
+            <div class="phase-header">
+              <div class="phase-title">QA and launch</div>
+              <div class="phase-week">Weeks 6&ndash;7</div>
+            </div>
+            <div class="phase-tasks">
+              <span class="phase-task">Cross-device and cross-browser testing</span>
+              <span class="phase-task">Form submission and CRM pipeline testing</span>
+              <span class="phase-task">GA4 conversion event verification</span>
+              <span class="phase-task">Client review and sign-off</span>
+              <span class="phase-task">DNS cutover and go-live</span>
+            </div>
+            <div class="phase-footer">
+              <div class="phase-owner"><strong>Owner:</strong> Ashlin</div>
+              <div class="milestone-tag green">25% — R30,300 on launch</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="phase-item phase-retainer">
+          <div class="phase-node">6</div>
+          <div class="phase-card">
+            <div class="phase-header">
+              <div class="phase-title">Post-launch — retainer begins</div>
+              <div class="phase-week">Month 1+</div>
+            </div>
+            <div class="phase-tasks">
+              <span class="phase-task">Security hardening (month one)</span>
+              <span class="phase-task">CRM integration monitoring</span>
+              <span class="phase-task">WordPress core, theme and plugin updates</span>
+              <span class="phase-task">Uptime monitoring</span>
+              <span class="phase-task">Core Web Vitals tracking</span>
+              <span class="phase-task">Quarterly GA4 and CRO review</span>
+            </div>
+            <div class="phase-footer">
+              <div class="phase-owner"><strong>Owner:</strong> Ashlin</div>
+              <div class="milestone-tag green">R9,500/mo from launch</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── Section 4: Revisions ── -->
+    <section class="section" id="revisions">
+      <div class="section-eyebrow">Section 04 &middot; Revision & Change Management</div>
+      <h2>Managing scope and changes</h2>
+      <p class="section-intro">2 rounds of revisions are included per deliverable. Everything beyond that is a change request that must be scoped and approved in writing before any work begins.</p>
+
+      <div class="rev-grid">
+        <div class="rev-card included">
+          <h3>Included as a revision</h3>
+          <ul>
+            <li>Layout and spacing adjustments</li>
+            <li>Colour and font changes</li>
+            <li>Copy edits and image swaps</li>
+            <li>CTA placement or wording</li>
+            <li>Minor reordering of existing sections</li>
+          </ul>
+          <p class="rev-small">2 rounds per deliverable. One consolidated feedback list per round — no drip-feeding.</p>
+        </div>
+        <div class="rev-card excluded">
+          <h3>Treated as new scope</h3>
+          <ul>
+            <li>Change in direction after a round is approved</li>
+            <li>New sections or pages not in the original scope</li>
+            <li>A fundamentally different approach to a page</li>
+            <li>New CRM field or integration requirement</li>
+          </ul>
+          <p class="rev-small">Must be scoped, priced, and approved in writing before any work begins.</p>
+        </div>
+      </div>
+
+      <div class="callout blue">
+        <h3>Change request process</h3>
+        <p>Client raises a request &rarr; Ashlin assesses hours and cost &rarr; Written approval from client before any work starts &rarr; If &gt;8 additional hours, flag to CEO before proceeding &rarr; Invoice raised on completion.</p>
+      </div>
+
+      <div class="callout dark">
+        <h3>Communication protocol</h3>
+        <p><strong>Single point of contact:</strong> All client communication goes through Ashlin. Luke does not communicate with the client directly under any circumstances.</p>
+        <p><strong>Response SLA:</strong> 24 business hours for all queries. Urgent technical issues (site down, CRM not receiving leads) within 4 hours.</p>
+        <p><strong>Scope changes in writing:</strong> No additional work is actioned until the client has confirmed in writing.</p>
+      </div>
+    </section>
+
+    <!-- ── Section 5: Retainer ── -->
+    <section class="section" id="retainer">
+      <div class="section-eyebrow">Section 05 &middot; Retainer Management</div>
+      <h2>Monthly retainer — R9,500/mo</h2>
+      <p class="section-intro">7 hours included per month. Hosting is absorbed into this fee — the client pays one flat monthly number with no separate invoices.</p>
+
+      <div class="hour-bar">
+        <div class="hour-bar-title">Monthly hour allocation (7 hrs included)</div>
+        <div class="hour-row"><span class="task">WordPress core, theme and plugin updates</span><span class="hrs">~1 hr</span></div>
+        <div class="hour-row"><span class="task">Security scans and uptime monitoring review</span><span class="hrs">~0.5 hr</span></div>
+        <div class="hour-row"><span class="task">CRM integration monitoring and checks</span><span class="hrs">~0.5 hr</span></div>
+        <div class="hour-row"><span class="task">Core Web Vitals tracking</span><span class="hrs">~0.5 hr</span></div>
+        <div class="hour-row"><span class="task">Available for client content and copy requests</span><span class="hrs">~4.5 hrs</span></div>
+        <div class="hour-row"><span class="task">Total</span><span class="hrs">7 hrs</span></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--blue);margin-bottom:12px;">Hour tracking rules</h3>
+          <ul class="fw-list dot">
+            <li>All hours logged in real time — no estimates after the fact</li>
+            <li>Unused hours do not roll over to the next month</li>
+            <li>Hour summary shared with client at each quarterly review</li>
+            <li>Overages flagged to client before they occur, never after</li>
+            <li>30 days notice required to cancel the retainer</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--blue);margin-bottom:12px;">Quarterly review deliverable</h3>
+          <ul class="fw-list dot">
+            <li>GA4 traffic and conversion summary</li>
+            <li>Core Web Vitals score changes vs previous quarter</li>
+            <li>SEO ranking changes on key terms</li>
+            <li>Hours used vs hours allocated</li>
+            <li>One clear recommendation for the next quarter</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout amber">
+        <h3>If the client cancels</h3>
+        <p>30 days written notice required. On cancellation: hosting remains active until the end of the notice period, then transferred to the client's own account or their new provider. All work produced during the retainer period remains the client's property. Outstanding hours are not refunded but no additional charges are raised.</p>
+      </div>
+    </section>
+
+    <!-- ── Section 6: Risks ── -->
+    <section class="section" id="risks">
+      <div class="section-eyebrow">Section 06 &middot; Risk Register</div>
+      <h2>Known risks and mitigations</h2>
+      <p class="section-intro">Identified before the project begins. Each risk has an owner and a clear mitigation plan.</p>
+
+      <div class="risk-table">
+        <div class="risk-head">
+          <span>#</span><span>Risk</span><span>Severity</span><span>Owner</span>
+        </div>
+        <div class="risk-row-wrap">
+          <div class="risk-row">
+            <div class="risk-num">01</div>
+            <div class="risk-content">
+              <div class="risk-title">Sage CRM API not accessible</div>
+              <div class="risk-desc">If Teraco/IT cannot expose the API, item 7 (CRM integration, R21,000) cannot proceed as scoped and would require a middleware service at additional cost. <strong>Must be confirmed before signing.</strong></div>
+            </div>
+            <div><span class="pill high">HIGH</span></div>
+            <div class="risk-owner-name">Ashlin</div>
+          </div>
+        </div>
+        <div class="risk-row-wrap">
+          <div class="risk-row">
+            <div class="risk-num">02</div>
+            <div class="risk-content">
+              <div class="risk-title">Homepage scope runs over</div>
+              <div class="risk-desc">18 hours is lean for a full conversion redesign including mega menu and product cards. Realistic estimate is 22&ndash;25 hours. At-cost pricing means any overage is absorbed internally with no buffer.</div>
+            </div>
+            <div><span class="pill medium">MEDIUM</span></div>
+            <div class="risk-owner-name">Ashlin</div>
+          </div>
+        </div>
+        <div class="risk-row-wrap">
+          <div class="risk-row">
+            <div class="risk-num">03</div>
+            <div class="risk-content">
+              <div class="risk-title">QA hours under-scoped</div>
+              <div class="risk-desc">4 hours QA for a project with CRM integration, a quote basket, sitewide mobile fixes, and a filter system is tight. Realistic is 8&ndash;10 hours. Same absorption risk as above.</div>
+            </div>
+            <div><span class="pill medium">MEDIUM</span></div>
+            <div class="risk-owner-name">Ashlin</div>
+          </div>
+        </div>
+        <div class="risk-row-wrap">
+          <div class="risk-row">
+            <div class="risk-num">04</div>
+            <div class="risk-content">
+              <div class="risk-title">topcoolers.co.za redirect crawl delay</div>
+              <div class="risk-desc">After a 301 redirect, Google may take 2&ndash;8 weeks to consolidate rankings. Client should be briefed that there may be a temporary organic traffic dip before recovery.</div>
+            </div>
+            <div><span class="pill medium">MEDIUM</span></div>
+            <div class="risk-owner-name">Ashlin</div>
+          </div>
+        </div>
+        <div class="risk-row-wrap">
+          <div class="risk-row">
+            <div class="risk-num">05</div>
+            <div class="risk-content">
+              <div class="risk-title">Luke unavailability</div>
+              <div class="risk-desc">If Luke is unavailable, Ashlin absorbs the design and front-end build work. This is a meaningful impact since Luke owns the visual design and Elementor build — timeline would shift by 1&ndash;2 weeks minimum.</div>
+            </div>
+            <div><span class="pill low">LOW</span></div>
+            <div class="risk-owner-name">Ashlin</div>
+          </div>
+        </div>
+        <div class="risk-row-wrap">
+          <div class="risk-row">
+            <div class="risk-num">06</div>
+            <div class="risk-content">
+              <div class="risk-title">Client feedback delays</div>
+              <div class="risk-desc">7-week timeline assumes timely consolidated feedback at each review point. Delayed or fragmented feedback outside the 2-round revision process will push the launch date.</div>
+            </div>
+            <div><span class="pill low">LOW</span></div>
+            <div class="risk-owner-name">Ashlin</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout amber">
+        <h3>Note on pricing — for CEO awareness</h3>
+        <p>This project is priced at cost (R750/hr development, R800/hr SEO) with zero agency margin. Risks 02 and 03 above mean there is no financial buffer if hours run over. This is a strategic decision to win the retainer relationship, not a standard pricing approach. The once-off project is break-even at best. The value to the department is the R9,500/mo recurring revenue — R114,000/year from one account if retained for 12 months.</p>
+      </div>
+    </section>
+
+    <!-- ── Section 7: Framework ── -->
+    <section class="section" id="framework">
+      <div class="section-eyebrow">Section 07 &middot; Reusable Framework</div>
+      <h2>Dev department standard process</h2>
+      <p class="section-intro">The process used for Top Vending becomes the standard template for all future dev department clients of this type — website build, CRM integration, SEO, and monthly retainer. What follows is the generalised version.</p>
+
+      <div class="fw-grid">
+        <div class="fw-card">
+          <h3>Client intake checklist</h3>
+          <ul class="fw-list check">
+            <li>Signed quotation and 40% deposit received</li>
+            <li>Current hosting credentials obtained</li>
+            <li>Domain registrar access confirmed</li>
+            <li>Third-party API access confirmed (e.g. CRM)</li>
+            <li>GA4 / Search Console access granted</li>
+            <li>Brand assets received (logo, fonts, colours)</li>
+            <li>Primary client contact confirmed in writing</li>
+            <li>Kick-off meeting scheduled</li>
+          </ul>
+        </div>
+        <div class="fw-card">
+          <h3>Role assignment (all clients)</h3>
+          <ul class="fw-list dot">
+            <li><strong>Lead dev:</strong> Owns delivery, client communication, and retainer</li>
+            <li><strong>Support dev:</strong> Design and front-end build, no direct client contact, all work reviewed by lead dev before client presentation</li>
+            <li><strong>External deps:</strong> Named and confirmed before project begins</li>
+            <li><strong>CEO loop:</strong> Scope changes &gt;8hrs, commercial disputes, new retainer sign-offs</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--ink);">Standard delivery phases (all clients)</h3>
+      <div class="phases-fw">
+        <div class="phase-fw-item"><div class="phase-fw-num">1</div><div class="phase-fw-label">Discovery, access, and environment setup</div></div>
+        <div class="phase-fw-item"><div class="phase-fw-num">4</div><div class="phase-fw-label">SEO and technical implementation</div></div>
+        <div class="phase-fw-item"><div class="phase-fw-num">2</div><div class="phase-fw-label">Design direction and approval</div></div>
+        <div class="phase-fw-item"><div class="phase-fw-num">5</div><div class="phase-fw-label">QA, client review, and launch</div></div>
+        <div class="phase-fw-item"><div class="phase-fw-num">3</div><div class="phase-fw-label">Build and integration</div></div>
+        <div class="phase-fw-item"><div class="phase-fw-num">6</div><div class="phase-fw-label">Post-launch — retainer begins</div></div>
+      </div>
+
+      <div class="fw-grid" style="margin-top:14px;">
+        <div class="fw-card">
+          <h3>Retainer standard rules</h3>
+          <ul class="fw-list dot">
+            <li>7 hours/month minimum included per client</li>
+            <li>Hours tracked in real time, never estimated after the fact</li>
+            <li>Unused hours do not roll over</li>
+            <li>Overages flagged before they occur, never after</li>
+            <li>Quarterly review delivered to client every 3 months</li>
+            <li>Hosting absorbed into retainer fee where possible</li>
+            <li>30 days notice to cancel</li>
+          </ul>
+        </div>
+        <div class="fw-card">
+          <h3>Revision standard rules</h3>
+          <ul class="fw-list dot">
+            <li>2 rounds included per deliverable</li>
+            <li>One consolidated feedback list per round — no drip-feeding</li>
+            <li>Change requests scoped and priced in writing before work begins</li>
+            <li>Changes &gt;8hrs escalated to CEO before proceeding</li>
+            <li>No work actioned without written client confirmation</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout dark">
+        <h3>The retainer model — why it matters for the department</h3>
+        <p>Top Vending at R9,500/mo is the first proof of concept for the dev department's retainer model. If we retain this client for 12 months that is R114,000 in recurring revenue from one account. The process in this document, if followed consistently, is what makes that renewable.</p>
+        <p>The goal is to establish this as the standard operating model for all dev department clients — not one-off builds, but ongoing relationships with predictable monthly revenue, clear scope management, and a quarterly review that gives the client measurable proof their retainer is working.</p>
+      </div>
+    </section>
+
+    <!-- ── Section 8: Weekly Plan ── -->
+    <section class="section" id="weekly">
+      <div class="section-eyebrow">Section 08 &middot; Plan of Action</div>
+      <h2>Weekly plan — 7-week delivery</h2>
+      <p class="section-intro">What Ashlin and Luke are each working on week by week. Phases 3 and 4 run in parallel from week 2. Amber items are dependencies that must be resolved before work can continue.</p>
+
+      <div class="week-grid">
+        <div class="week-col-head label">Week</div>
+        <div class="week-col-head ashlin">Ashlin — Back-end & oversight</div>
+        <div class="week-col-head luke">Luke — Design & front-end</div>
+
+        <div class="week-row">
+          <div class="week-label">W1</div>
+          <div class="week-tasks">
+            <div class="week-task-item dep">Confirm Sage CRM API access with client IT/Teraco<small>Blocker — CRM work cannot begin without this</small></div>
+            <div class="week-task-item">Full site backup (files + database)</div>
+            <div class="week-task-item">GA4 property audit or setup</div>
+            <div class="week-task-item">GTM implementation and Search Console linking</div>
+            <div class="week-task-item">Project kickoff meeting with client</div>
+            <div class="week-task-item milestone">→ 40% milestone: R48,480 on signoff</div>
+          </div>
+          <div class="week-tasks luke-col">
+            <div class="week-task-item">Homepage design — layout, hero, trust bar, CTA direction</div>
+            <div class="week-task-item">Mega-menu navigation structure and design</div>
+            <div class="week-task-item">Product card layout (business benefits focus)</div>
+          </div>
+        </div>
+
+        <div class="week-row">
+          <div class="week-label">W2</div>
+          <div class="week-tasks">
+            <div class="week-task-item">Review and approve homepage design before client presentation</div>
+            <div class="week-task-item">Begin Sage CRM API integration (if confirmed)</div>
+            <div class="week-task-item">CRM field mapping and endpoint configuration</div>
+          </div>
+          <div class="week-tasks luke-col">
+            <div class="week-task-item">Contact page redesign</div>
+            <div class="week-task-item">Rentals page redesign</div>
+            <div class="week-task-item">Design round 1 revisions (homepage)</div>
+            <div class="week-task-item">Begin Elementor homepage build once design approved</div>
+          </div>
+        </div>
+
+        <div class="week-row">
+          <div class="week-label">W3</div>
+          <div class="week-tasks">
+            <div class="week-task-item">CRM integration: form submission mapping and error handling</div>
+            <div class="week-task-item">CRM integration: pipeline entry testing</div>
+            <div class="week-task-item">Review and approve Contact and Rentals designs</div>
+          </div>
+          <div class="week-tasks luke-col">
+            <div class="week-task-item">Elementor build: Contact page</div>
+            <div class="week-task-item">Elementor build: Rentals page</div>
+            <div class="week-task-item">Shared enquiry form rebuild (sitewide)</div>
+            <div class="week-task-item">Design round 2 revisions</div>
+          </div>
+        </div>
+
+        <div class="week-row">
+          <div class="week-label">W4</div>
+          <div class="week-tasks">
+            <div class="week-task-item">CRM integration: live testing with real form submissions</div>
+            <div class="week-task-item">Begin SEO: URL restructuring and catalogue nesting</div>
+            <div class="week-task-item">301 redirect mapping (legacy URLs + confirmed 404s)</div>
+            <div class="week-task-item">topcoolers.co.za 301 redirect implementation</div>
+          </div>
+          <div class="week-tasks luke-col">
+            <div class="week-task-item">Consumables catalogue build (48 products)</div>
+            <div class="week-task-item">Request a Quote basket build</div>
+            <div class="week-task-item">Filter system with canonical tags</div>
+            <div class="week-task-item">Mobile responsiveness across all built pages</div>
+          </div>
+        </div>
+
+        <div class="week-row">
+          <div class="week-label">W5</div>
+          <div class="week-tasks">
+            <div class="week-task-item">SEO: keyword cannibalisation cleanup (GSC audit)</div>
+            <div class="week-task-item">SEO: sitewide meta descriptions</div>
+            <div class="week-task-item">SEO: schema markup implementation</div>
+            <div class="week-task-item">GA4 conversion event configuration (forms + basket)</div>
+          </div>
+          <div class="week-tasks luke-col">
+            <div class="week-task-item">Front-end integration: connect forms to CRM handoff</div>
+            <div class="week-task-item">Mobile fixes sitewide</div>
+            <div class="week-task-item">Cross-browser testing (initial pass)</div>
+          </div>
+        </div>
+
+        <div class="week-row">
+          <div class="week-label">W6</div>
+          <div class="week-tasks">
+            <div class="week-task-item">SEO: copy advisory and blog recommendations to client</div>
+            <div class="week-task-item">Post-redirect monitoring setup (topcoolers.co.za)</div>
+            <div class="week-task-item milestone">→ 35% milestone: R42,420 on design approval & CRM/SEO milestone</div>
+            <div class="week-task-item">Full QA: CRM pipeline, GA4 events, form submissions</div>
+          </div>
+          <div class="week-tasks luke-col">
+            <div class="week-task-item">QA: cross-device testing (desktop, tablet, mobile)</div>
+            <div class="week-task-item">QA: visual review against approved designs</div>
+            <div class="week-task-item">Fix list from QA pass</div>
+          </div>
+        </div>
+
+        <div class="week-row">
+          <div class="week-label">W7</div>
+          <div class="week-tasks">
+            <div class="week-task-item">Client review session and sign-off</div>
+            <div class="week-task-item">Provision domains.co.za Web Hosting Deluxe</div>
+            <div class="week-task-item">Migrate both domains from Xneelo</div>
+            <div class="week-task-item">DNS cutover and SSL setup</div>
+            <div class="week-task-item">Post-migration testing on live server</div>
+            <div class="week-task-item milestone">→ 25% milestone: R30,300 on launch</div>
+            <div class="week-task-item">Retainer begins — security hardening month one</div>
+          </div>
+          <div class="week-tasks luke-col">
+            <div class="week-task-item">Final visual QA on live server post-migration</div>
+            <div class="week-task-item">Any final fix list items from client review</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout dark">
+        <h3>Key dependencies to track</h3>
+        <p><strong style="color:var(--white);">Sage CRM API</strong> — must be confirmed in week 1. If not confirmed by end of week 1, CRM stream (weeks 2–5) is blocked and the timeline shifts.</p>
+        <p><strong style="color:var(--white);">Design approval</strong> — Luke cannot start building until Ashlin has reviewed and approved each design. Design and build cannot run fully in parallel on the same deliverable.</p>
+        <p><strong style="color:var(--white);">Client feedback</strong> — consolidated feedback required within 2 business days of each design share. Drip-fed feedback will push the timeline.</p>
+      </div>
+    </section>
+
+    <!-- ── Section 9: Task Board ── -->
+    <section class="section" id="taskboard">
+      <div class="section-eyebrow">Section 09 &middot; Task Board</div>
+      <h2>All tasks by phase</h2>
+      <p class="section-intro">Every deliverable across the project with owner, current status, and dependency flags. Update status as work progresses.</p>
+
+      <!-- Phase 1 -->
+      <div class="taskboard-section">
+        <div class="taskboard-head">
+          <span>Phase 1 — Discovery & setup &nbsp; Week 1</span>
+          <span>Owner</span><span>Status</span><span>Dependency</span>
+        </div>
+        <div class="taskboard-body">
+          <div class="task-row">
+            <div><div class="task-name">Full site backup (files + database)</div><div class="task-note">Before any work begins. Both topvending.co.za and topcoolers.co.za.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">None — first task</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Sage CRM API access confirmed</div><div class="task-note dep-note">Blocker. Must be confirmed before CRM integration can begin.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--amber);">Client IT/Teraco to confirm</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">GA4 property audit or setup</div><div class="task-note">Audit existing property or create new. Link to Search Console.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">GA4 access from client</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Google Tag Manager implementation</div><div class="task-note">GTM container setup and publishing on the site.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">After GA4 setup</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Project kickoff with client</div><div class="task-note">Confirm scope, timeline, feedback process, and revision rounds.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">40% payment received</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 2 -->
+      <div class="taskboard-section">
+        <div class="taskboard-head">
+          <span>Phase 2 — Design &nbsp; Weeks 1–2</span>
+          <span>Owner</span><span>Status</span><span>Dependency</span>
+        </div>
+        <div class="taskboard-body">
+          <div class="task-row">
+            <div><div class="task-name">Homepage design</div><div class="task-note">Outcome-led hero, CTA, trust bar, FAQ section, layout bug fix. 2 revision rounds.</div></div>
+            <div><span class="owner-badge owner-luke">Luke</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">Kickoff complete</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Mega-menu navigation design</div><div class="task-note">All product lines accommodated. Desktop and mobile treatment.</div></div>
+            <div><span class="owner-badge owner-luke">Luke</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">With homepage</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Product card layout</div><div class="task-note">Business benefits and outcomes focus. Consistent across catalogue.</div></div>
+            <div><span class="owner-badge owner-luke">Luke</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">With homepage</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Ashlin design review and approval</div><div class="task-note">All designs reviewed before sharing with client. No design goes to client without Ashlin sign-off.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">After Luke completes design</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Contact page redesign</div><div class="task-note">Conversion headline, trust signals, click-to-call, outcome-focused CTA.</div></div>
+            <div><span class="owner-badge owner-luke">Luke</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">Week 2</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Rentals page redesign</div><div class="task-note">Pricing anchor, consistent CTAs, benefit-led copy across 3 rental categories.</div></div>
+            <div><span class="owner-badge owner-luke">Luke</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">Week 2</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 3 -->
+      <div class="taskboard-section">
+        <div class="taskboard-head">
+          <span>Phase 3 — Build &nbsp; Weeks 2–5</span>
+          <span>Owner</span><span>Status</span><span>Dependency</span>
+        </div>
+        <div class="taskboard-body">
+          <div class="task-row">
+            <div><div class="task-name">Homepage Elementor build</div><div class="task-note">Build from approved design. Mobile responsive.</div></div>
+            <div><span class="owner-badge owner-luke">Luke</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">Design approved by Ashlin</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Contact and Rentals Elementor build</div><div class="task-note">Build from approved designs. Mobile responsive.</div></div>
+            <div><span class="owner-badge owner-luke">Luke</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">Designs approved by Ashlin</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Shared enquiry form rebuild</div><div class="task-note">4–5 fields, applied sitewide across Contact, Rentals, product pages.</div></div>
+            <div><span class="owner-badge owner-luke">Luke</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">With Contact page build</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Sage CRM API integration</div><div class="task-note">Form submissions to CRM pipeline via API. Field mapping, error handling, retry logic, live testing.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-blocked">Blocked</span></div>
+            <div><span style="font-size:11.5px;color:var(--amber);">Sage API access confirmed</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Consumables catalogue (48 products)</div><div class="task-note">Product listing pages, catalogue structure, quote basket.</div></div>
+            <div><span class="owner-badge owner-luke">Luke</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">Week 4</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Filter system with canonical tags</div><div class="task-note">Category/type filter. Canonical tags on all filtered views to prevent duplicate URL issues.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">After catalogue build</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Mobile fixes sitewide</div><div class="task-note">CTA placement, tap targets, responsive layout issue confirmed in testing.</div></div>
+            <div><span class="owner-badge owner-luke">Luke</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">After all pages built</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">GA4 conversion event configuration</div><div class="task-note">Events for all forms, quote basket submissions, click-to-call.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">After forms built</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 4 -->
+      <div class="taskboard-section">
+        <div class="taskboard-head">
+          <span>Phase 4 — SEO &nbsp; Weeks 4–6</span>
+          <span>Owner</span><span>Status</span><span>Dependency</span>
+        </div>
+        <div class="taskboard-body">
+          <div class="task-row">
+            <div><div class="task-name">URL restructuring and catalogue nesting</div><div class="task-note">Product catalogue URL clean-up. Blog URL nesting and category filter fix.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">Build mostly complete</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">301 redirects</div><div class="task-note">Legacy URLs and the 4 confirmed 404s. Must be implemented before launch.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">After URL restructuring</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">topcoolers.co.za 301 redirect</div><div class="task-note">Redirect to Water Coolers section on topvending.co.za. Includes post-redirect monitoring.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">Week 4</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Keyword cannibalisation cleanup</div><div class="task-note">GSC audit, identify cannibalising pages, consolidate or differentiate.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">GSC access confirmed</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Sitewide meta descriptions and schema markup</div><div class="task-note">All key pages. Product schema on catalogue. Organisation schema on homepage.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">Week 5</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">SEO copy advisory to client</div><div class="task-note">Word count recommendations, content gaps, blog article update priorities. Delivered as a written advisory note.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">Week 6</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 5 -->
+      <div class="taskboard-section">
+        <div class="taskboard-head">
+          <span>Phase 5 — QA & launch &nbsp; Weeks 6–7</span>
+          <span>Owner</span><span>Status</span><span>Dependency</span>
+        </div>
+        <div class="taskboard-body">
+          <div class="task-row">
+            <div><div class="task-name">Full QA pass</div><div class="task-note">Cross-device, cross-browser. Forms, CRM pipeline, GA4 events, quote basket, filter system.</div></div>
+            <div><span class="owner-badge owner-both">Both</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">All build complete</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Client review and sign-off</div><div class="task-note">Walk through live build. Collect final consolidated feedback. Sign-off required before migration.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">After QA pass</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Provision domains.co.za hosting</div><div class="task-note">Web Hosting Deluxe. Both domains. cPanel, SSL, LiteSpeed confirmed.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">Client sign-off received</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Migrate both domains from Xneelo</div><div class="task-note">WordPress transfer, database migration, DNS cutover, SSL setup, post-migration testing.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">Hosting provisioned</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Post-migration visual QA</div><div class="task-note">Verify everything renders correctly on the live server. Check SSL, redirects, form submissions.</div></div>
+            <div><span class="owner-badge owner-both">Both</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">Migration complete</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 6 -->
+      <div class="taskboard-section">
+        <div class="taskboard-head">
+          <span>Phase 6 — Post-launch retainer &nbsp; Month 1+</span>
+          <span>Owner</span><span>Status</span><span>Dependency</span>
+        </div>
+        <div class="taskboard-body">
+          <div class="task-row">
+            <div><div class="task-name">Security hardening</div><div class="task-note">wp-config permissions, XML-RPC, file editing, table prefix, Content-Security-Policy header.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">Month 1 — included in retainer</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">CRM integration monitoring</div><div class="task-note">Confirm leads are flowing correctly. Check for silent failures or API timeouts.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">Ongoing monthly</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">WordPress core, theme and plugin updates</div><div class="task-note">Monthly update cycle. Compatibility check before deployment.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">Ongoing monthly</span></div>
+          </div>
+          <div class="task-row">
+            <div><div class="task-name">Quarterly GA4 and CRO review</div><div class="task-note">Traffic, conversions, Core Web Vitals, SEO ranking changes, hours used, one recommendation.</div></div>
+            <div><span class="owner-badge owner-ashlin">Ashlin</span></div>
+            <div><span class="status-badge status-todo">To do</span></div>
+            <div><span style="font-size:11.5px;color:var(--grey);">Every 3 months</span></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+<script>
+// Active nav highlight on scroll
+const sections = document.querySelectorAll('.section');
+const navLinks = document.querySelectorAll('.sb-nav a');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      navLinks.forEach(a => a.classList.remove('active'));
+      const link = document.querySelector(`.sb-nav a[href="#${entry.target.id}"]`);
+      if(link) link.classList.add('active');
+    }
+  });
+}, {rootMargin:'-30% 0px -60% 0px'});
+
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
